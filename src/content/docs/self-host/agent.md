@@ -153,6 +153,8 @@ A run reads everything:
 
 The change journal outlives the agent, so on Windows a run after a restart reads only what changed, including changes made while the agent was down. Subtrees inotify can't watch, as at the system's watch limit, are read on every run, and so are other filesystems mounted inside the directory. The agent keeps each set's position in `watch.json` in its state dir.
 
+From v1.128.0, a run also reads again what the previous run couldn't read, even if nothing changed there. Before, such a file waited for its next change or the next full read.
+
 ### postgres
 
 These keys go under the backup's `postgres:`, as in the example above. They are the settings of [`goback postgres`](/reference/cli/goback-postgres/). The [Postgres page](/self-host/postgres/) lists the settings the cluster needs.

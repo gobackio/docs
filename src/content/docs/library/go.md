@@ -208,3 +208,5 @@ return repo.Serve(ctx, listener, goback.ServeOptions{
 	Schedule: maintenance.DefaultSchedule,
 })
 ```
+
+Behind a proxy, from v1.128.0, also set `ProxyHops` to the number of proxies that append to `X-Forwarded-For`. It defaults to 0, which names every caller by the address that connected. The [wrong-key limit](/self-host/server/#failed-keys-and-health) then counts all callers behind the proxy as one.

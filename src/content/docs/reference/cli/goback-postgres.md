@@ -119,3 +119,11 @@ goback [global flags] postgres wal-get [flags] <%f> <%p>
 | `--wal-set value` | set that holds the WAL commit |  |  |
 | `--commit value` | ref of the WAL commit, in hex |  |  |
 | `--env-file value` | file of KEY=value lines the global flags with a variable are read from |  |  |
+
+## postgres wal-done
+
+Remove the settings file restore wrote for restore_command; recovery_end_command runs this in the data directory
+
+```sh
+goback [global flags] postgres wal-done
+```

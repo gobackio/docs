@@ -32,7 +32,7 @@ On Linux and macOS, a backup records each entry's extended attributes, including
 
 With `--owner recorded`, an entry whose user or group has no account on this machine gets its recorded uid or gid. A file that doesn't get its recorded owner comes back without its setuid and setgid bits.
 
-A restore leaves out an entry whose name the system can't hold, such as `aux` or a name with `:` on Windows, unless you pass `--escape-names`. It exits non-zero when it left entries out, or when the store lost part of the commit.
+A restore leaves out an entry whose name the system can't hold, such as `aux` or a name with `:` or `\` on Windows, unless you pass `--escape-names`. Before v1.129.0, a name with `\` failed the whole restore on Windows. It exits non-zero when it left entries out, or when the store lost part of the commit.
 
 ## One file
 
@@ -50,7 +50,7 @@ With goback cloud, you can also browse the snapshot in the console, which decryp
 | Flag | Does |
 | --- | --- |
 | `--seed <path>` | use chunks from a local file or directory instead of downloading them |
-| `--overwrite if-changed` | trust a size and mtime match instead of hashing every part |
+| `--overwrite if-changed` | trust a size and mtime match instead of hashing every part. On Windows from v1.128.0, it also compares the file's owner, group and permissions (DACL), and puts the recorded ones back where they differ, which needs an elevated administrator |
 | `--rechunk` | `file restore` only: find parts that moved inside the existing file instead of downloading them |
 
 With the global flag `--cache-dir <dir>` (or `GOBACK_CACHE_DIR`), a restore reuses data this machine already downloaded or uploaded.

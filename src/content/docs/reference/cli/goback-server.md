@@ -23,6 +23,7 @@ goback [global flags] server [flags]
 | `--tls-cert value` | PEM certificate chain to present; with --tls-key, agents connect over TLS |  |  |
 | `--tls-key value` | PEM private key for --tls-cert |  |  |
 | `--plaintext-behind-proxy` | serve plaintext behind a proxy that terminates TLS; do not expose this listener directly |  |  |
+| `--trusted-proxy-hops value` | how many proxies in front of a plaintext listener append to X-Forwarded-For; 0 when none does |  | `1` |
 | `--retire-interval value` | how often to tombstone retired commits whose trash window has ended; 0 disables |  | `1h0m0s` |
 | `--gc-interval value` | how often to collect garbage; 0 disables |  | `168h0m0s` |
 | `--compact-interval value` | how often to compact small archives; 0 disables |  | `1h0m0s` |

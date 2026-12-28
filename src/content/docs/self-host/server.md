@@ -25,15 +25,16 @@ Each agent connects with the shared secret and its own `--agent-id`, which defau
 | `goback://<secret>@host:port` | a server over TLS; port 443 when left out |
 | `goback://host:port?key-file=/etc/goback/secret` | the same, reading the secret from a file |
 | `goback://…?ca=ca.pem` | a server whose certificate is signed by the CA in `ca.pem` |
-| `goback+insecure://<secret>@127.0.0.1:6060` | a server on this machine run with `--plaintext-behind-proxy`, without TLS |
+| `goback+insecure://<secret>@127.0.0.1:6060` | a server on this machine run with `--plaintext-behind-proxy --trusted-proxy-hops 0`, without TLS |
 
 | Flag | Does |
 | --- | --- |
 | `--address` | where it listens: `127.0.0.1:6060` by default, `:6060` for agents on other hosts |
-| `--secret`, `--secret-file` | the secret agents present |
-| `--admin-key`, `--admin-key-file`, `GOBACK_ADMIN_KEY` | the key admin commands present |
+| `--secret`, `--secret-file` | the secret agents present, at least 16 bytes from v1.128.0 |
+| `--admin-key`, `--admin-key-file`, `GOBACK_ADMIN_KEY` | the key admin commands present, at least 16 bytes from v1.128.0 |
 | `--tls-cert`, `--tls-key` | serve TLS |
 | `--plaintext-behind-proxy` | serve without TLS behind a proxy that terminates it |
+| `--trusted-proxy-hops` | with `--plaintext-behind-proxy`, how many proxies in front of the server append to `X-Forwarded-For`: 1 by default, 0 when agents connect directly |
 | `--retire-interval`, `--compact-interval`, `--gc-interval`, … | how often each maintenance step runs |
 
 All flags: [`goback server`](/reference/cli/goback-server/).
@@ -53,6 +54,11 @@ From v1.123.2, goback refuses to open an index that a newer version migrated. It
 From v1.124.0, a store's policy can name its own [chunk size](/internals/data-model/#chunk-size). A server whose store names one refuses commits from agents before v1.124.0. They fail with `commit refused: the store cuts chunks of <bytes> bytes, which this agent cannot; upgrade it`. On a store that names none, older agents back up as before.
 
 v1.124.3 and v1.124.4 each migrate the index to add database indexes. Versions from v1.123.2 up to the one before the migration then refuse to open it, as above.
+
+Before you upgrade a server to v1.128.0, check two settings:
+
+- **Key length.** The server doesn't start with a secret or admin key shorter than 16 bytes. Replace a shorter secret on the server and its agents together.
+- **Proxies.** With `--plaintext-behind-proxy`, the server refuses calls that don't come through a proxy. Set `--trusted-proxy-hops 0` if agents connect to it directly, or the number of proxies if there is more than one.
 
 ## The admin key
 
@@ -81,7 +87,9 @@ From v1.127.0, an upload counts toward the 16 only once it sends data, so idle c
 
 ## Failed keys and health
 
-An address that presents a wrong key ten times is then held to one try every six seconds, and its calls fail before any key is checked. Behind a proxy, with `--plaintext-behind-proxy`, the address is the last `X-Forwarded-For` entry.
+An address that presents a wrong key ten times is then held to one try every six seconds, and its calls fail before any key is checked. From v1.128.0, all IPv6 addresses in one /64 network count as one address.
+
+Behind a proxy, with `--plaintext-behind-proxy`, the address comes from `X-Forwarded-For`. From v1.128.0, `--trusted-proxy-hops` says which entry, counted from the right: 1 takes the last, which the proxy nearest the server appended, and 2 the one before it. The server refuses a call with fewer entries, with `the call came through fewer than <n> proxies`, and one whose entry isn't an IP address. With 0, it uses the address that connected. Before v1.128.0, it always took the last entry.
 
 The server answers the gRPC health check, `grpc.health.v1.Health`. The service name `liveness` reports whether the process is up. Any other name reports readiness, which fails while the index doesn't answer and once the server starts shutting down.
 
