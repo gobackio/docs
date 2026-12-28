@@ -124,7 +124,7 @@ These keys go under the backup's `path:`, as in the example above. They are the 
 | `lost-retries` | `1` | walks again when the store lost objects of the run |
 | `progress-interval` | `15s` | how often the walk logs its progress; a negative value turns it off |
 | `meta` | | `key: value` labels recorded in each commit |
-| `pre-hook`, `post-hook` | | shell commands run before the walk, and after it whether it succeeded or not. Their environment lacks `GOBACK_PASSPHRASE` and `GOBACK_ADMIN_KEY`, and `GOBACK_STORAGE` and `GOBACK_INDEX` when those hold a key or password |
+| `pre-hook`, `post-hook` | | shell commands run before the walk, and after it whether it succeeded or not. Their environment lacks `GOBACK_PASSPHRASE` and `GOBACK_ADMIN_KEY`, and `GOBACK_STORAGE` and `GOBACK_INDEX` when those hold a key or password. On Windows they run through `cmd`, and from v1.127.0 a path or argument in double quotes works as written, such as `'"C:\Program Files\App\pause.exe" --all'` |
 | `hook-timeout` | `5m` | deadline of each hook |
 | `hook-optional` | `false` | back up anyway when the pre hook fails |
 | `vss` | `false` | on Windows, read `dir` from a shadow copy taken after the pre hook, so open files are read as they were at one moment. It needs an elevated administrator; otherwise the live files are read |

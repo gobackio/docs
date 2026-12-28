@@ -118,3 +118,4 @@ goback [global flags] postgres wal-get [flags] <%f> <%p>
 | --- | --- | --- | --- |
 | `--wal-set value` | set that holds the WAL commit |  |  |
 | `--commit value` | ref of the WAL commit, in hex |  |  |
+| `--env-file value` | file of KEY=value lines the global flags with a variable are read from |  |  |

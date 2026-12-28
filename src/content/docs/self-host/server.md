@@ -52,6 +52,8 @@ From v1.123.2, goback refuses to open an index that a newer version migrated. It
 
 From v1.124.0, a store's policy can name its own [chunk size](/internals/data-model/#chunk-size). A server whose store names one refuses commits from agents before v1.124.0. They fail with `commit refused: the store cuts chunks of <bytes> bytes, which this agent cannot; upgrade it`. On a store that names none, older agents back up as before.
 
+v1.124.3 and v1.124.4 each migrate the index to add database indexes. Versions from v1.123.2 up to the one before the migration then refuse to open it, as above.
+
 ## The admin key
 
 The secret agents present backs up, reads and pins. It can also escrow the store key while the store keeps no copy of it, and change a set's retention to one that keeps at least as much. Everything else takes the admin key: deleting and undeleting commits and sets, unpinning, shortening retention, setting the trash window or the store policy, retiring, collecting, and escrowing another copy of the store key. So one machine's copy of the secret can't destroy another machine's backups.
@@ -63,6 +65,19 @@ goback --storage goback://<admin key>@backup.example.com:6060 set delete old-lap
 ```
 
 Without `--admin-key`, the server refuses these calls. Run them on the server's machine against the store and its index instead. The server won't start with an admin key that equals the secret.
+
+## Limits
+
+The server bounds the memory that agents' requests can take:
+
+| Limit | Past it |
+| --- | --- |
+| 16 uploads at once | the next one waits for another to end |
+| 5 minutes without data on an upload, from v1.127.0 | the upload ends |
+| 256 MiB of decompressed objects in one request, from v1.127.0 | the request is refused |
+| 1 GiB of decompressed objects across all requests, from v1.127.0 | the next request waits for room |
+
+From v1.127.0, an upload counts toward the 16 only once it sends data, so idle connections can't block other agents.
 
 ## Failed keys and health
 
