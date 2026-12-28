@@ -36,6 +36,7 @@ goback [global flags] mysql receive [flags]
 | `--server-id value` | server id to connect with as a replica; derived from the set's name by default |  |  |
 | `--commit-every value` | how often to commit new binlog; at least 10s |  | `1m0s` |
 | `--commit-bytes value` | commit early once this much new binlog has arrived |  | `256MiB` |
+| `--max-spool value` | while commits fail, stop receiving once the spool holds this much, and connect again once a commit succeeds; no bound by default |  |  |
 | `--window value` | how far back point-in-time recovery reaches at least; binlogs older than the newest dump before it are retired |  | `336h0m0s` |
 | `--until-caught-up` | commit the binlog the server has written when receive starts, then exit |  |  |
 | `--shutdown-grace value` | how long the last commit may take after SIGTERM |  | `30s` |

@@ -74,6 +74,7 @@ goback [global flags] postgres receive [flags]
 | `--slot value` | physical replication slot to use; goback_ followed by the set's name by default |  |  |
 | `--commit-every value` | how often to commit new WAL; at least 10s |  | `1m0s` |
 | `--commit-bytes value` | commit early once this much new WAL has arrived |  | `256MiB` |
+| `--max-spool value` | while commits fail, stop receiving once the spool holds this much; the WAL waits in the slot; no bound by default |  |  |
 | `--window value` | how far back point-in-time recovery reaches at least; WAL older than the newest base backup before it is retired |  | `336h0m0s` |
 | `--allow-uncapped-slot` | stream even when max_slot_wal_keep_size does not limit the slot, so the slot can keep WAL until the database's disk is full |  |  |
 | `--shutdown-grace value` | how long the last commit may take after SIGTERM |  | `30s` |

@@ -36,6 +36,21 @@ To rebuild a key file from an escrowed copy, run:
 goback key recover --escrow escrowed.age --out store.key
 ```
 
+A store keeps escrowed copies of one key. If it already holds a copy of another key, `--upload` fails and names both:
+
+```text
+the store already keeps the escrowed copy of another store key: it keeps key <id>, not <id>
+```
+
+From v1.130.0, you can remove every escrowed copy of a key by its id, then upload yours:
+
+```sh
+goback key id --key store.key          # the id of your own key
+goback key delete-escrow --key-id <id>
+```
+
+On a goback server this takes the [admin key](/self-host/server/#the-admin-key). Before you delete copies of a key that backups are sealed under, make sure you have its key file. Agents that use `--passphrase` need an escrowed copy to open the key.
+
 ## At-rest key
 
 ```sh

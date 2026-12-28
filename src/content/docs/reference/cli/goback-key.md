@@ -40,6 +40,18 @@ goback [global flags] key escrow [flags]
 | `--passphrase-file value` | file holding the escrow passphrase; used when --passphrase is not set | `GOBACK_PASSPHRASE_FILE` |  |
 | `--upload` | keep the escrowed key with the --storage store instead of printing it |  |  |
 
+## key delete-escrow
+
+Remove every escrowed copy of a key from the --storage store, such as a copy of a key the store does not use; takes the admin key of a store server
+
+```sh
+goback [global flags] key delete-escrow [flags]
+```
+
+| Flag | Description | Environment | Default |
+| --- | --- | --- | --- |
+| `--key-id value` | id of the key whose copies to remove, as key id or the error naming it prints |  |  |
+
 ## key id
 
 Print a store key's id; the store and the key's escrowed copies refer to the key by this id

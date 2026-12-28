@@ -124,7 +124,7 @@ These keys go under the backup's `path:`, as in the example above. They are the 
 | `lost-retries` | `1` | walks again when the store lost objects of the run |
 | `progress-interval` | `15s` | how often the walk logs its progress; a negative value turns it off |
 | `meta` | | `key: value` labels recorded in each commit |
-| `pre-hook`, `post-hook` | | shell commands run before the walk, and after it whether it succeeded or not. Their environment lacks `GOBACK_PASSPHRASE` and `GOBACK_ADMIN_KEY`, and `GOBACK_STORAGE` and `GOBACK_INDEX` when those hold a key or password. On Windows they run through `cmd`, and from v1.127.0 a path or argument in double quotes works as written, such as `'"C:\Program Files\App\pause.exe" --all'` |
+| `pre-hook`, `post-hook` | | shell commands run before the walk, and after it whether it succeeded or not. Their environment lacks `GOBACK_PASSPHRASE` and `GOBACK_ADMIN_KEY`, and `GOBACK_STORAGE` and `GOBACK_INDEX` when those hold a key or password. From v1.130.0, it also lacks the variables goback takes from `--env-file`; set what a hook needs in the agent's environment. On Windows they run through `cmd`, and from v1.127.0 a path or argument in double quotes works as written, such as `'"C:\Program Files\App\pause.exe" --all'` |
 | `hook-timeout` | `5m` | deadline of each hook |
 | `hook-optional` | `false` | back up anyway when the pre hook fails |
 | `vss` | `false` | on Windows, read `dir` from a shadow copy taken after the pre hook, so open files are read as they were at one moment. It needs an elevated administrator; otherwise the live files are read |
@@ -167,6 +167,7 @@ These keys go under the backup's `postgres:`, as in the example above. They are 
 | `window` | `336h` | how far back point-in-time recovery reaches at least |
 | `commit-every` | `1m` | how often new WAL is committed; at least `10s` |
 | `commit-bytes` | `256MiB` | how much new WAL makes the receiver commit early |
+| `max-spool` | no limit | from v1.130.0, while commits fail, stop receiving once the spool holds this much, such as `20GiB`. The WAL then waits in the slot until a commit succeeds |
 | `allow-uncapped-slot` | `false` | stream although `max_slot_wal_keep_size` is `-1` |
 | `slot` | derived from `<name>/wal`, such as `goback_db_wal` for `db` | the replication slot |
 | `spool` | `<state-dir>/spool/<name>/wal` | where WAL waits for its commit |
@@ -183,6 +184,7 @@ These keys go under the backup's `mysql:`, as in the example above. They are the
 | `window` | `336h` | how far back point-in-time recovery reaches at least |
 | `commit-every` | `1m` | how often new binlog is committed; at least `10s` |
 | `commit-bytes` | `256MiB` | how much new binlog makes the receiver commit early |
+| `max-spool` | no limit | from v1.130.0, while commits fail, stop receiving once the spool holds this much, such as `20GiB`. The binlogs then wait on the server until a commit succeeds |
 | `server-id` | derived from `<name>/binlog` | the replica server id the receiver connects with |
 | `spool` | `<state-dir>/spool/<name>/binlog` | where binlogs wait for their commit |
 | `no-binlog-position` | `false` | with `pitr: false`, dumps record no binlog position and take no global read lock |
@@ -257,7 +259,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now goback-agent
 ```
 
-- **Credentials.** Postgres passwords go in the `goback` user's `~/.pgpass`, MySQL's in the `defaults-extra-file`. Variables such as `GOOGLE_APPLICATION_CREDENTIALS` or `PGPASSFILE` go in a drop-in (`systemctl edit goback-agent`).
+- **Credentials.** Postgres passwords go in the `goback` user's `~/.pgpass`, MySQL's in the `defaults-extra-file`. Variables such as `GOOGLE_APPLICATION_CREDENTIALS` or `PGPASSFILE` go in a drop-in (`systemctl edit goback-agent`). From v1.130.0, `pg_basebackup` and the MySQL programs don't get variables from `--env-file`, so `PG*` variables for `pg_basebackup` belong in the drop-in.
 - **Stopping.** The unit gives the agent 60 seconds after SIGTERM (`TimeoutStopSec`), so keep `shutdown-grace` below that.
 
 ## Docker Compose

@@ -62,7 +62,7 @@ Before you upgrade a server to v1.128.0, check two settings:
 
 ## The admin key
 
-The secret agents present backs up, reads and pins. It can also escrow the store key while the store keeps no copy of it, and change a set's retention to one that keeps at least as much. Everything else takes the admin key: deleting and undeleting commits and sets, unpinning, shortening retention, setting the trash window or the store policy, retiring, collecting, and escrowing another copy of the store key. So one machine's copy of the secret can't destroy another machine's backups.
+The secret agents present backs up, reads and pins. It can also escrow the store key while the store keeps no copy of it, and change a set's retention to one that keeps at least as much. Everything else takes the admin key: deleting and undeleting commits and sets, unpinning, shortening retention, setting the trash window or the store policy, retiring, collecting, escrowing another copy of the store key, and deleting escrowed copies. So one machine's copy of the secret can't destroy another machine's backups.
 
 Admin commands present the admin key in place of the secret:
 
