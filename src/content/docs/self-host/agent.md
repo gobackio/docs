@@ -259,7 +259,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now goback-agent
 ```
 
-- **Credentials.** Postgres passwords go in the `goback` user's `~/.pgpass`, MySQL's in the `defaults-extra-file`. Variables such as `GOOGLE_APPLICATION_CREDENTIALS` or `PGPASSFILE` go in a drop-in (`systemctl edit goback-agent`). From v1.130.0, `pg_basebackup` and the MySQL programs don't get variables from `--env-file`, so `PG*` variables for `pg_basebackup` belong in the drop-in.
+- **Credentials.** Postgres passwords go in the `goback` user's `~/.pgpass`, MySQL's in the `defaults-extra-file`. Variables such as `GOOGLE_APPLICATION_CREDENTIALS` or `PGPASSFILE` go in a drop-in (`systemctl edit goback-agent`). From v1.131.0, `pg_basebackup` also gets the `PG*` variables from `--env-file`, and the MySQL programs its `MYSQL*` variables. v1.130.0 passes them none of the file's variables, so there they belong in the drop-in.
 - **Stopping.** The unit gives the agent 60 seconds after SIGTERM (`TimeoutStopSec`), so keep `shutdown-grace` below that.
 
 ## Docker Compose

@@ -32,7 +32,7 @@ export GOBACK_STORAGE=/backups/store GOBACK_INDEX=/backups/index
 
 `GOBACK_INDEX` is a directory for a SQLite index, or a `postgres://` URL. Leave it out when you back up to a goback server, which keeps its own index. See [Storage and index](/self-host/storage/).
 
-To keep these settings in a file of `NAME=value` lines, name it with `--env-file` or `GOBACK_ENV_FILE`. Variables already set in the environment win. From v1.130.0, hooks and the database tools goback runs don't get the variables it takes from the file, so set the ones they need in the environment. goback doesn't read a `.env` file from the working directory on its own.
+To keep these settings in a file of `NAME=value` lines, name it with `--env-file` or `GOBACK_ENV_FILE`. Variables already set in the environment win. From v1.130.0, hooks and the database tools goback runs don't get the variables it takes from the file, so set the ones they need in the environment. From v1.131.0, `pg_basebackup` does get the file's `PG*` variables, and the MySQL programs its `MYSQL*` variables. goback doesn't read a `.env` file from the working directory on its own.
 
 ## Back up
 
