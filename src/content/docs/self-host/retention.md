@@ -55,9 +55,26 @@ Only one process maintains a store at a time. `goback gc`, `maintain`, `repair`,
 | `goback fix` | rebuild the index from the store, then [count the objects it lost](/concepts/self-contained/#rebuilding) |
 | `goback maintain check` | list the commits in the store that the index has no row for |
 | `goback maintain drop-orphans` | tombstone the commits `check` lists |
+| `goback index commits` | [add commits the store holds to the index](#adding-commits-to-the-index) without a rebuild |
 | `goback maintain resume` | let collections delete again after their [check before deleting](/internals/garbage-collection/#check-before-deleting) halted them |
 | `goback reseal` | name chunks sealed before v1.96.0 so the store can check them; see [Resealing a store](/self-host/reseal/) |
 
 Every collection keeps a commit that the index has no row for, and everything the commit reaches. From v1.108.0 on, a commit or pin that the store takes but the index fails to record is tombstoned. Before that, it stayed in the store. Run `goback maintain drop-orphans` once to see the commits left over from earlier versions, then again with `--apply` to tombstone them. It leaves out commits received in the last 24 hours, which may still be on their way into the index; `--age` changes that window.
+
+## Adding commits to the index
+
+`goback index commits` indexes the commits named in a file, one hex ref per line. Run it with `--dry-run` first to see which sets they go to:
+
+```sh
+goback index commits --refs-file refs.txt --dry-run
+goback index commits --refs-file refs.txt
+```
+
+From v1.136.0:
+
+- **Older commits.** A commit received before its set's newest is indexed at the time the store received it. Earlier versions left it out. If the store lacks an object the commit needs, goback logs `not indexing commit received before the set's newest` and leaves it out.
+- **Deleted commits.** A commit that was deleted and then written to the store again can be indexed again. If its set was deleted too, the set reopens under the same id with retention paused, so it keeps every commit until you set a policy with `goback set retention`. It can't reopen if another set has taken its name. Commits that are still deleted in the store are refused.
+
+With `--json`, each set reports how many commits were `indexed`, how many of those were `late`, meaning received before the set's newest, and whether the set was `reopened`. `late` replaces `behind`, which counted the commits left out.
 
 See [Snapshot lifecycle](/internals/lifecycle/) and [Garbage collection](/internals/garbage-collection/).

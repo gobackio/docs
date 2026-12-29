@@ -55,6 +55,8 @@ From v1.124.0, a store's policy can name its own [chunk size](/internals/data-mo
 
 v1.124.3 and v1.124.4 each migrate the index to add database indexes. Versions from v1.123.2 up to the one before the migration then refuse to open it, as above.
 
+v1.134.0 and v1.135.0 migrate the index again. They rebuild database indexes over the file versions it holds, so they take longer the more versions there are. Older versions from v1.123.2 on then refuse to open it.
+
 Before you upgrade a server to v1.128.0, check two settings:
 
 - **Key length.** The server doesn't start with a secret or admin key shorter than 16 bytes. Replace a shorter secret on the server and its agents together.

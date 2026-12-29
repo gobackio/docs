@@ -25,3 +25,5 @@ After the rebuild, `fix` checks that the store still holds every object the inde
 | `lost` | versions that can't be recovered |
 | `rescan` | sets the next backup reads in full |
 | `unplaced` | missing objects that no indexed path holds |
+
+From v1.136.0, a rebuild also indexes commits received before their set's newest, at the time the store received them. `--json` counts them in `late`, which replaces `behind`, the count of commits earlier versions left out.
