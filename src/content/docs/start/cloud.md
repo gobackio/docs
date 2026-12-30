@@ -37,7 +37,7 @@ goback --set home commit new ~/
 
 ## Late sets
 
-[The agent](/self-host/agent/#schedule-reports) reports how often it plans a snapshot of each set. The rule **A backup set goes late** on the Alerts screen is on from the start, and alerts when a set goes longer than that without one, or when its agent stops reporting. A schedule chosen on a set's **Snapshots expected** card replaces the agent's report.
+[The agent](/self-host/agent/#schedule-reports) reports how often it plans a snapshot of each set. The rule **Set late** on the Alerts screen is on from the start, and alerts when a set goes longer than that without one, or when its agent stops reporting. A schedule chosen on a set's **Snapshots expected** card replaces the agent's report.
 
 ## Next
 
