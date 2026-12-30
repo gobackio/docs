@@ -45,7 +45,7 @@ Upgrade the server and its agents together. From v1.96.0 on, objects travel betw
 
 From v1.121.0, each commit records the goback version that wrote it, in its metadata under `goback.version`. `goback --json --set home commit list` shows it, such as `v1.121.0`. A build that records no release can show `(devel)` or a pseudo-version, and older commits don't have the key. The first run of a set after an upgrade writes a new commit, even if nothing changed.
 
-Don't use v1.120.0. Every other version refuses the commits it writes, with `proto.Commit carries unknown fields`, and `@latest` skips it. If a store holds commits from v1.120.0, back those sets up again to a new store and index with v1.121.0 or later. Keep the old store until the new one has what you need. To restore from it, use a v1.120.0 binary, the only version that reads those commits.
+Don't use v1.120.0. Every other version refuses the commits it writes, with `proto.Commit carries unknown fields`, and `@latest` skips it. If a store holds commits from v1.120.0, back those sets up again to a new store and index with v1.121.0 or later. Keep the old store until the new one has every snapshot still needed. To restore from it, use a v1.120.0 binary, the only version that reads those commits.
 
 v1.123.0 migrates the index the first time it opens it. The migration rebuilds the objects table so that each row names its archive by a number instead of its name, and on Postgres, lookups by ref move to a hash index. It rewrites every object row, so it takes longer the more objects the index holds, and the database needs room for a second copy of the table while it runs. Nothing can use the index until it finishes. Another process that opens the index meanwhile waits up to five minutes, then fails, so start one process on v1.123.0 first and the others once it runs. Upgrade every process that opens the index together. Don't run a version before v1.123.0 against a migrated index: it opens it without an error, then fails or misreads which archive holds an object.
 
@@ -57,7 +57,7 @@ v1.124.3 and v1.124.4 each migrate the index to add database indexes. Versions f
 
 v1.134.0 and v1.135.0 migrate the index again. They rebuild database indexes over the file versions it holds, so they take longer the more versions there are. Older versions from v1.123.2 on then refuse to open it.
 
-Before you upgrade a server to v1.128.0, check two settings:
+Before upgrading a server to v1.128.0, check two settings:
 
 - **Key length.** The server doesn't start with a secret or admin key shorter than 16 bytes. Replace a shorter secret on the server and its agents together.
 - **Proxies.** With `--plaintext-behind-proxy`, the server refuses calls that don't come through a proxy. Set `--trusted-proxy-hops 0` if agents connect to it directly, or the number of proxies if there is more than one.

@@ -70,7 +70,7 @@ job.AfterRun(ctx, env) // compact the store and trim the caches between runs
 
 `job.Path` runs a path backup, `job.PostgresBase` a Postgres base backup and `job.MySQLDump` a MySQL dump. `job.PostgresReceive` and `job.MySQLReceive` receive WAL or binlogs until their `stop` channel is closed, then make a last commit.
 
-From v1.121.0, each commit's metadata records the goback module version your program links, under the key `backup.MetaVersion`. `backup.Version()` returns that version. Don't link v1.120.0; see [Upgrading](/self-host/server/#upgrading).
+From v1.121.0, each commit's metadata records the goback module version the program links, under the key `backup.MetaVersion`. `backup.Version()` returns that version. Don't link v1.120.0; see [Upgrading](/self-host/server/#upgrading).
 
 ## Restore
 
@@ -161,7 +161,7 @@ a := &agent.Agent{
 return a.Run(ctx, cfg.Tasks()) // until ctx ends
 ```
 
-`cfg.Tasks()` returns the tasks of an [agent config file](/self-host/agent/). You can also build tasks yourself. A task with `Run` runs on a schedule, with a `Plan` from `agent.Every` or `agent.Cron`. A task with `Serve` runs all the time. `a.Reload(tasks)` replaces the tasks of a running agent.
+`cfg.Tasks()` returns the tasks of an [agent config file](/self-host/agent/). A program can also build its own tasks. A task with `Run` runs on a schedule, with a `Plan` from `agent.Every` or `agent.Cron`. A task with `Serve` runs all the time. `a.Reload(tasks)` replaces the tasks of a running agent.
 
 ## Maintenance
 

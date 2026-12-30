@@ -36,7 +36,7 @@ A snapshot is kept when at least one rule keeps it. The console lists which rule
 
 How often a set gets a snapshot and its policy decide together what is kept. A bracket keeps one snapshot per period. When a set gets more snapshots than that, for example every 15 minutes under an hourly bracket, the others are kept only by **last** or **within**. Once those let them go, they are retired.
 
-So backing up more often than the finest bracket gives you more recent restore points, but they don't last. The data they added is kept only as long as a later kept snapshot still holds it.
+So backing up more often than the finest bracket adds recent restore points, but they don't last. The data they added is kept only as long as a later kept snapshot still holds it.
 
 ## Keeping fewer snapshots
 

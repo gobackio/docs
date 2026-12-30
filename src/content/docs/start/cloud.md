@@ -12,10 +12,10 @@ Create an organisation at [cloud.goback.io](https://cloud.goback.io).
 On **Keys**, add an escrowed store key and choose a passphrase. Agents open it with the passphrase.
 
 :::caution
-goback cloud can't recover the passphrase. Without it, your backups can't be restored.
+goback cloud can't recover the passphrase. Without it, backups can't be restored.
 :::
 
-Without a store key, goback cloud encrypts your backups only at rest. That protects them in the bucket, but goback can still read them. See the [security model](/concepts/security-model/).
+Without a store key, goback cloud encrypts backups only at rest. That protects them in the bucket, but goback can still read them. See the [security model](/concepts/security-model/).
 
 ## Issue an agent key
 
@@ -26,7 +26,7 @@ On **Keys**, issue an agent key. It is shown only once.
 goback cloud needs goback v1.97.1 or later. Objects travel to it compressed, and older versions can't back up to it.
 
 :::caution[Avoid v1.120.0]
-Backups from v1.120.0 fail against goback cloud with `carries unknown fields`. If you installed it, upgrade to v1.121.0 or later.
+Backups from v1.120.0 fail against goback cloud with `carries unknown fields`. Upgrade it to v1.121.0 or later.
 :::
 
 ```sh

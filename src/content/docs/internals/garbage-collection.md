@@ -25,7 +25,7 @@ From v1.116.0, every rewrite puts the commits, trees and files it copies into th
 
 ## Check before deleting
 
-Before it deletes anything, a collection marks again from the archives and roots the store holds by then. If an object it was about to drop is reachable, it deletes nothing and halts. It records the halt in the store, under `pack/.halt/`, with its generation and the reachable copies. While the halt stands, no collection drops anything. Once you know the cause, `goback maintain resume` ends it and says why the collections were halted. With `--json`, it prints `resumed` and `halted`, the reason.
+Before it deletes anything, a collection marks again from the archives and roots the store holds by then. If an object it was about to drop is reachable, it deletes nothing and halts. It records the halt in the store, under `pack/.halt/`, with its generation and the reachable copies. While the halt stands, no collection drops anything. Once the cause is known, `goback maintain resume` ends it and says why the collections were halted. With `--json`, it prints `resumed` and `halted`, the reason.
 
 ## Quarantine
 

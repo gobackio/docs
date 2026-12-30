@@ -7,15 +7,15 @@ goback encrypts at three independent layers. The store key is optional.
 
 | Layer | Held by | Protects against | Primitive |
 | --- | --- | --- | --- |
-| **Store key** | the agent (or you) | the bucket, the server and goback cloud reading names and contents | Tink AES-SIV (deterministic AEAD), Tink HMAC-SHA256 PRF |
+| **Store key** | the agent, or whoever runs goback | the bucket, the server and goback cloud reading names and contents | Tink AES-SIV (deterministic AEAD), Tink HMAC-SHA256 PRF |
 | **At-rest key** | the server | someone reading the bucket without the server | Tink XChaCha20-Poly1305, one derived key per archive (HKDF-SHA256) |
 | **TLS** | agent ↔ server | the network path | TLS; a self-hosted server requires 1.2 or later |
 
 An agent run without `--store-key` or `--passphrase` uploads data unencrypted. An agent with a key seals names and contents. A store policy can require a key, but it can't turn sealing off.
 
-When you self-host, the at-rest key is optional. goback cloud seals data at rest. Each store's at-rest key is wrapped by a cloud KMS key.
+On a self-hosted store, the at-rest key is optional. goback cloud seals data at rest. Each store's at-rest key is wrapped by a cloud KMS key.
 
-A self-hosted server won't start without TLS unless you tell it that a proxy terminates TLS. An agent won't send its secret without TLS unless the URL starts with `goback+insecure://`.
+A self-hosted server won't start without TLS unless `--plaintext-behind-proxy` says that a proxy terminates it. An agent won't send its secret without TLS unless the URL starts with `goback+insecure://`.
 
 ## What the store key hides
 
@@ -67,7 +67,7 @@ All agents of a self-hosted server present the same secret, and admin commands p
 | --- | --- | --- |
 | someone who reads the bucket | headers, sizes, counts, timing, tenant ids in paths, escrowed key files, KEK-sealed held keys | guess escrow passphrases offline |
 | goback (the service and its operators) | everything an org sends that is not sealed under its store key; with key hold, the store key itself | everything the service does, for any org |
-| another org on the same store | not your sets or snapshots. Without a store key on your side: whether a given chunk exists in the store (see Dedup) | — |
+| another org on the same store | not the org's sets or snapshots. If the org uses no store key: whether a given chunk exists in the store (see Dedup) | — |
 | any of the org's agent API keys | the org's snapshot metadata | — |
 | … with `write` or `read` | escrowed key files | — |
 | … with `write` (the default) | — | upload, start snapshots |
@@ -91,7 +91,7 @@ An owner can give goback the org's store key. Listings then show real names to e
 
 ### Escrow
 
-`goback key escrow` encrypts the key file with a passphrase into an age file (scrypt, with age's default work factor of 2^18). You can open the file with `age -d`.
+`goback key escrow` encrypts the key file with a passphrase into an age file (scrypt, with age's default work factor of 2^18). `age -d` opens the file.
 
 - The escrowed copy is stored in the bucket without at-rest sealing.
 - Self-hosted: anyone with the server secret can fetch it.
@@ -102,10 +102,10 @@ An owner can give goback the org's store key. Listings then show real names to e
 
 The console decrypts names in the browser with a WebAssembly module.
 
-- The key comes from a key file you supply, or from the escrowed copy. The console fetches that copy when you click Unlock and opens it with the passphrase you enter.
+- The key comes from a key file the member supplies, or from the escrowed copy. Clicking Unlock fetches that copy, and the passphrase entered there opens it.
 - **Keep on this browser** stores the key file in IndexedDB, sealed with AES-GCM under a non-extractable browser key. Scripts on the page can still use that browser key.
 - The module decrypts names, symlink targets and paths. The console doesn't download file contents.
-- goback serves the page and the module. When you unlock, you trust the code served at that moment: a changed page could read the key.
+- goback serves the page and the module. Unlocking trusts the code served at that moment: a changed page could read the key.
 
 ## Dedup
 
@@ -150,21 +150,21 @@ Not detected:
 | rotation | not supported; a store keeps escrowed copies of one key | `goback key at-rest --rotate`; older keys keep opening, compaction re-seals. No rotation command in goback cloud |
 | stored as | a cleartext JSON file, mode 0600 | self-hosted: a cleartext file on the server. goback cloud: sealed under a KMS key |
 
-goback cloud can't recover your store key unless you use key hold. Even then, it has no API call that returns a held key.
+goback cloud can't recover a store key without key hold. Even with key hold, no API call returns a held key.
 
 ## Design decisions
 
-| Decision and its risk | What it gives you | How to avoid the risk |
+| Decision and its risk | Benefit | How to avoid the risk |
 | --- | --- | --- |
 | encryption is opt-in: an agent without a store key uploads in the clear | backups work before any key is set up; store-wide dedup | always run agents with `--store-key` or `--passphrase` |
 | metadata stays visible: sizes, times, modes, tree shape, set names, hostnames, labels | listings, retention, sizing and billing without the key | use neutral set names and `--agent-id`; self-host with an at-rest key against bucket readers |
 | deterministic sealing shows equal names and equal content | dedup under one key; incremental backups | none inside goback |
 | chunk lengths fingerprint known files | dedup across versions of a file | none inside goback |
 | keyless orgs dedupe store-wide, which gives an existence test | storage savings | use a store key |
-| escrowed copies can be guessed offline | key recovery and passphrase-only agents | use a long random passphrase, or keep the key file yourself and skip escrow |
+| escrowed copies can be guessed offline | key recovery and passphrase-only agents | use a long random passphrase, or keep only the key file and skip escrow |
 | key hold gives goback the whole key | readable names for every member | don't hold; unlock per browser instead |
 | the console runs code goback serves | names in the browser | don't unlock in the console; use the CLI |
-| snapshots are not signed | the server can stamp, order and retain them | keep an independent copy you control |
+| snapshots are not signed | the server can stamp, order and retain them | keep an independent copy outside the server's control |
 | one shared secret per self-hosted server, no per-agent identity | simple setup | one server per trust boundary |
 
 ## Not covered

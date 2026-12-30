@@ -32,7 +32,7 @@ On Linux and macOS, a backup records each entry's extended attributes, including
 
 With `--owner recorded`, an entry whose user or group has no account on this machine gets its recorded uid or gid. A file that doesn't get its recorded owner comes back without its setuid and setgid bits.
 
-A restore leaves out an entry whose name the system can't hold, such as `aux` or a name with `:` or `\` on Windows, unless you pass `--escape-names`. Before v1.129.0, a name with `\` failed the whole restore on Windows. It exits non-zero when it left entries out, or when the store lost part of the commit.
+A restore leaves out an entry whose name the system can't hold, such as `aux` or a name with `:` or `\` on Windows, unless `--escape-names` is set. Before v1.129.0, a name with `\` failed the whole restore on Windows. It exits non-zero when it left entries out, or when the store lost part of the commit.
 
 ## One file
 
@@ -43,7 +43,7 @@ goback --store-key store.key --set home file ls projects 7d
 goback --store-key store.key --set home file restore projects/notes.md ./notes.md 7d
 ```
 
-With goback cloud, you can also browse the snapshot in the console, which decrypts names in your browser.
+With goback cloud, the console can also browse the snapshot. It decrypts names in the browser.
 
 ## Download less
 

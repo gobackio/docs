@@ -38,7 +38,7 @@ backups:
       defaults-extra-file: /run/secrets/mysql-client.cnf
 ```
 
-The tabs below follow the version you pick.
+The tabs below follow the chosen version.
 
 <Tabs syncKey="mysql">
 <TabItem label="8.0–8.4">
@@ -284,9 +284,9 @@ volumes:
 
 ## Setup
 
-1. Replace `BUCKET` in `goback/goback.yaml` with your bucket.
+1. Replace `BUCKET` in `goback/goback.yaml` with the bucket's name.
 2. Put a service account key with access to the bucket in `gcp-credentials.json`.
-3. Create the store key with `goback key new <store name>` (it writes `store.key`) and move it to `goback.key`. Without it, your backups can't be restored.
+3. Create the store key with `goback key new <store name>` (it writes `store.key`) and move it to `goback.key`. Without it, backups can't be restored.
 4. Put the root password in `mysql-root-password`.
 5. Pick a password for goback's user and put it in `mysql-client.cnf`. Make it readable by the agent's `mysql` user and writable by no one else; `mysql` ignores a world-writable option file:
 
@@ -320,7 +320,7 @@ Details:
 - **Stopping.** On SIGTERM, the agent makes a last commit within its shutdown grace period (30 s). The service's `stop_grace_period` must be longer.
 - **Gaps.** The server keeps binlogs only until they expire. If the server purges binlogs the agent hasn't received yet, for example while the agent is down, receiving fails until a newer dump exists.
 - **Resets.** After `RESET MASTER`, or after the server is restored in place, the agent continues in a new chain within the same set. From v1.127.0, a receiver that starts after such a reset first commits the binlogs left in its spool to the old chain. Before, it deleted them uncommitted. A restore only replays binlogs from the chain of the dump it picks. Dumping or receiving from a different server than the set's fails.
-- **Spool.** The `goback-agent` volume holds the binlogs waiting to be committed, plus the agent's caches and status. Make it large enough for the binlogs written while the bucket is unreachable. From v1.130.0, `max-spool` under `mysql:` limits it: while commits fail and the spool holds that much, the agent disconnects from the server. Once a commit succeeds, it reconnects and continues where the spool ends. The server must still have those binlogs, so have it keep them longer than the outages you expect. If the spool is lost, the agent receives the open binlog again from its start. From v1.127.0, commits keep the longer version already stored until the new one outgrows it. Before, a commit could replace it with the shorter one.
+- **Spool.** The `goback-agent` volume holds the binlogs waiting to be committed, plus the agent's caches and status. Make it large enough for the binlogs written while the bucket is unreachable. From v1.130.0, `max-spool` under `mysql:` limits it: while commits fail and the spool holds that much, the agent disconnects from the server. Once a commit succeeds, it reconnects and continues where the spool ends. The server must still have those binlogs, so have it keep them longer than the longest expected outage. If the spool is lost, the agent receives the open binlog again from its start. From v1.127.0, commits keep the longer version already stored until the new one outgrows it. Before, a commit could replace it with the shorter one.
 - **Refused key.** When the store refuses the agent's key, the binlogs wait in the spool. With the key in a `?key-file=` file, replace the file and receiving resumes without a restart.
 - **Write-only keys.** With a key that may write but not read, such as a goback cloud API key with only `write`, the agent can't always read the previous version of a binlog the server is still writing. From v1.123.4, it then uploads that binlog whole. Before, the commit failed, and a receiver that restarted couldn't commit its spool.
 - **TLS.** The receiver and `agent check` read `ssl-mode`, `ssl-ca`, `ssl-cert` and `ssl-key` from the option file as MySQL's clients do. Without a mode, a TCP connection uses TLS when the server offers it, and an `ssl-ca` verifies the server's certificate. Over TCP without TLS, goback refuses a server that asks for the password in the clear.

@@ -3,7 +3,7 @@ title: The agent
 description: Run a machine's backups on their schedules from one config file.
 ---
 
-`goback agent run` runs all of a machine's backups in one long-running process. You list the directories, Postgres clusters and MySQL servers in a YAML file, together with the store they go to.
+`goback agent run` runs all of a machine's backups in one long-running process. A YAML file lists the directories, Postgres clusters and MySQL servers, together with the store they go to.
 
 ```sh
 goback agent check --config /etc/goback/goback.yaml   # validate, open the store, check the databases
@@ -11,7 +11,7 @@ goback agent run --config /etc/goback/goback.yaml     # run until SIGTERM; SIGHU
 goback agent status --config /etc/goback/goback.yaml  # what the running agent last wrote
 ```
 
-You can set `GOBACK_CONFIG` instead of passing `--config`.
+`GOBACK_CONFIG` can name the file instead of `--config`.
 
 ## A config file
 
@@ -58,7 +58,7 @@ An unknown key in the file is an error. `agent check` lists all problems at once
 
 ## store
 
-Each key sets the global flag of the same name. A flag or its environment variable overrides the file. `agent check` and `agent run` report each override. A key you leave out takes the flag's default.
+Each key sets the global flag of the same name. A flag or its environment variable overrides the file. `agent check` and `agent run` report each override. A key left out takes the flag's default.
 
 | Key | Flag, variable | Default |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ Each key sets the global flag of the same name. A flag or its environment variab
 | `blob-cache-size` | `--blob-cache-size` | `4GB`; `0` for no bound |
 | `blob-cache-on-backup` | `--blob-cache-on-backup` | `true` |
 
-The agent rejects a `goback://` storage URL in the file that contains the server's secret. Put the secret in a file and name it with `?key-file=`, for example `goback://backup.example.com?key-file=/etc/goback/secret`. The agent reads the file again whenever it changes, so a key you replace in place takes effect without a restart. While the file is briefly missing, it keeps the last key. A secret written into the URL takes a restart to change. See [Storage and index](/self-host/storage/) and [Encryption and keys](/self-host/keys/).
+The agent rejects a `goback://` storage URL in the file that contains the server's secret. Put the secret in a file and name it with `?key-file=`, for example `goback://backup.example.com?key-file=/etc/goback/secret`. The agent reads the file again whenever it changes, so a key replaced in place takes effect without a restart. While the file is briefly missing, it keeps the last key. A secret written into the URL takes a restart to change. See [Storage and index](/self-host/storage/) and [Encryption and keys](/self-host/keys/).
 
 ## schedule
 

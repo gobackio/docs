@@ -21,7 +21,7 @@ Only `goback commit new` creates a store or index directory that doesn't exist. 
 
 ## Index
 
-`--index` (or `GOBACK_INDEX`) sets where the index is kept: a directory for a SQLite index, or a `postgres://` URL. Leave it out when you use a goback server, which keeps its own index.
+`--index` (or `GOBACK_INDEX`) sets where the index is kept: a directory for a SQLite index, or a `postgres://` URL. Leave it out with a goback server, which keeps its own index.
 
 [`goback fix`](/reference/cli/goback-fix/) rebuilds the index from the store at any time. See [Self-contained backups](/concepts/self-contained/).
 

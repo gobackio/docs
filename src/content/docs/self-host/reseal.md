@@ -3,7 +3,7 @@ title: Resealing a store
 description: Rename the chunks sealed before v1.96.0, so the store can check every one it holds.
 ---
 
-`goback reseal` rewrites the sealed chunks of a store written before v1.96.0. Run it once on such a store after you upgrade.
+`goback reseal` rewrites the sealed chunks of a store written before v1.96.0. Run it once on such a store after upgrading.
 
 Before v1.96.0, a chunk sealed under a store key was named by a keyed hash of its contents, which the store can't check without the key. From v1.96.0 on, a sealed chunk is named by the hash of its sealed bytes, so the store checks each one it receives as it checks everything else. Until a store is resealed, its old chunks still restore as before. New backups name the same data differently, though, so the first time a file changes after the upgrade, its unchanged chunks are uploaded again.
 
@@ -24,6 +24,6 @@ goback --storage gcs://my-bucket --index /var/lib/goback/index --store-key store
 - It works on the store and its index directly, as `gc` and `maintain` do. A `goback://` server can't be resealed through its URL; run the command on the server's machine against the store.
 - It works on up to eight sets at once, and on each set's commits in the order they were received.
 - It holds the store's maintenance lease. When another process is maintaining the store, it does nothing and says so.
-- A run that stops part way carries on when you run it again. A run over a store that is already resealed replaces nothing.
+- A run that stops part way carries on when run again. A run over a store that is already resealed replaces nothing.
 
 It prints a summary of the commits and chunks it resealed, the pins it moved and the commits it found current, then each commit it left as it was and why. With `--json`, it prints `resealed`, each replaced commit's `old` and `new` ref with its moved `pins`; the counts `current`, `blobs` and `pins`; `moved`, the pins of trees and files; `failed`, each with its `ref` and `error`; and `busy` when another process held the lease.

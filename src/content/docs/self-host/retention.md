@@ -73,7 +73,7 @@ goback index commits --refs-file refs.txt
 From v1.136.0:
 
 - **Older commits.** A commit received before its set's newest is indexed at the time the store received it. Earlier versions left it out. If the store lacks an object the commit needs, goback logs `not indexing commit received before the set's newest` and leaves it out.
-- **Deleted commits.** A commit that was deleted and then written to the store again can be indexed again. If its set was deleted too, the set reopens under the same id with retention paused, so it keeps every commit until you set a policy with `goback set retention`. It can't reopen if another set has taken its name. Commits that are still deleted in the store are refused.
+- **Deleted commits.** A commit that was deleted and then written to the store again can be indexed again. If its set was deleted too, the set reopens under the same id with retention paused, so it keeps every commit until `goback set retention` sets a policy. It can't reopen if another set has taken its name. Commits that are still deleted in the store are refused.
 
 With `--json`, each set reports how many commits were `indexed`, how many of those were `late`, meaning received before the set's newest, and whether the set was `reopened`. `late` replaces `behind`, which counted the commits left out.
 
